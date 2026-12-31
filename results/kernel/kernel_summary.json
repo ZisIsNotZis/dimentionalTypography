@@ -1,0 +1,166 @@
+{
+ "e1_lift": {
+  "mean_artifact_identity_max_diff": 8.673617379884035e-18,
+  "cross_block_max": 0.017855195618647863,
+  "centered_cross_block_max": 0.004266071595994478,
+  "explained_variance": {
+   "raw_cw1": 0.7163,
+   "raw_cw0": 0.812,
+   "centered_cw1": 0.7147
+  },
+  "conclusion": "独立因子下交叉协方差精确等于均值伪影公式；因子中心化后交叉块为零。张量提升的真实作用是二次特征基（非线性特征映射），不是协方差耦合。"
+ },
+ "e2_abc": {
+  "verts6": [
+   195112,
+   6
+  ],
+  "cells_materialized": {
+   "0": 195112,
+   "1": 20184,
+   "2": 638,
+   "3": 6
+  },
+  "counts_match": true,
+  "realization": {
+   "edges": 585336,
+   "triangles": 1170672
+  },
+  "sample_info": [
+   {
+    "vertex_sample": "3364/3364",
+    "counts_match": true,
+    "cells": {
+     "0": 3364,
+     "1": 290,
+     "2": 6
+    }
+   },
+   {
+    "vertex_sample": "195112/195112",
+    "counts_match": true,
+    "cells": {
+     "0": 195112,
+     "1": 20184,
+     "2": 638,
+     "3": 6
+    }
+   }
+  ],
+  "silhouette_iou_A": {
+   "best": 0.371,
+   "mean": 0.294
+  },
+  "silhouette_iou_B": {
+   "best": 0.438,
+   "mean": 0.37
+  },
+  "silhouette_iou_C": {
+   "best": 0.299,
+   "mean": 0.246
+  }
+ },
+ "e3_assoc": {
+  "complex_level": {
+   "counts_equal": true,
+   "verts_elementwise_equal": true,
+   "cells_row_equal": true,
+   "full_product": true,
+   "status": "proven+tested (index identity, elementwise)"
+  },
+  "density_route": {
+   "iou_left_right": 0.2397,
+   "fg_left": 0.2803,
+   "fg_right": 0.2803,
+   "iou_aligned": 0.3555,
+   "note": "严格 IoU 低主要来自密度阈值的摆放差异；对齐后 IoU 高则说明形状接近同一种"
+  }
+ },
+ "e4_5d": {
+  "surface_complex": {
+   "0": 4872,
+   "2": 9744
+  },
+  "C_complex": {
+   "0": 92,
+   "1": 1
+  },
+  "product_5d": {
+   "verts": [
+    22540,
+    5
+   ],
+   "cells": {
+    "0": 22540,
+    "1": 245,
+    "2": 33120,
+    "3": 360
+   }
+  },
+  "realization": {
+   "edges": 22540,
+   "triangles": 231840
+  },
+  "sample": {
+   "vertex_sample": "22540/448224",
+   "counts_match": true,
+   "cells": {
+    "0": 22540,
+    "1": 245,
+    "2": 33120,
+    "3": 360
+   }
+  },
+  "silhouette_A": {
+   "best": 0.359,
+   "mean": 0.263
+  }
+ },
+ "e5_color": {
+  "image_factor": {
+   "verts": 1689,
+   "unique_colors": 1632
+  },
+  "product": {
+   "verts": 20068,
+   "cells": {
+    "0": 20068,
+    "1": 32535,
+    "2": 828
+   }
+  },
+  "oracle_f0_max_err": 0.0,
+  "oracle_f1_max_err": 0.0,
+  "attr_path_exact": true,
+  "note": "逐顶点坐标反查输入颜色验证属性通路（独立 oracle）"
+ },
+ "e6_target_dim": {
+  "basis": "同一 3 维基的前 2/3 维",
+  "note": "目标维数是嵌入的后处理选择，不改变胞元"
+ },
+ "e7_systems": {
+  "cjk": {
+   "cells": {
+    "0": 35496,
+    "1": 960,
+    "2": 6
+   },
+   "verts": [
+    35496,
+    4
+   ]
+  },
+  "synthetic": {
+   "cells": {
+    "0": 36480,
+    "1": 544,
+    "2": 2
+   },
+   "verts": [
+    36480,
+    4
+   ]
+  },
+  "note": "同一内核处理 CJK 轮廓与合成几何，无需特例"
+ }
+}

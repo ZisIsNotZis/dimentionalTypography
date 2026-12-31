@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dimensional Typography — A×B 融合实验室</title>
+<link rel="stylesheet" href="/web/style.css">
+<script type="importmap">
+{ "imports": {
+  "three": "/web/vendor/three.module.js",
+  "three/addons/": "/web/vendor/"
+} }
+</script>
+</head>
+<body>
+<header>
+  <h1>Dimensional Typography</h1>
+  <p>两个字形的三维融合：沿不同方向呈现 A 与 B，中间方向是真实的融合空间结构。</p>
+</header>
+<main>
+  <aside id="panel">
+    <section>
+      <h2>字形</h2>
+      <div class="row2">
+        <label>A<input id="textA" value="A" maxlength="4"></label>
+        <label>B<input id="textB" value="B" maxlength="4"></label>
+      </div>
+      <label>字体<select id="font"></select></label>
+      <button id="swap" class="wide subtle">交换 A ⇄ B</button>
+    </section>
+
+    <section id="dualPanel">
+      <h2>融合（双挤出求交）</h2>
+      <p class="hint">A 沿 z 方向挤出，B 共享 x 轴、第二轴倾斜 φ；两固体求交。
+        沿 z 看到 A，沿 B 的核方向看到 B。</p>
+      <label>倾斜角 φ <output id="phiOut">85°</output>
+        <input id="dualPhi" type="range" min="0" max="180" step="1" value="85"></label>
+      <label>B 横向尺度 <output id="sxOut">0.85</output>
+        <input id="dualSx" type="range" min="0.6" max="1.4" step="0.05" value="0.85"></label>
+      <label>B 纵向尺度 <output id="syOut">1.10</output>
+        <input id="dualSy" type="range" min="0.6" max="1.4" step="0.05" value="1.1"></label>
+      <label>质量<select id="dualRes3">
+        <option value="64">快速（64³）</option>
+        <option value="96" selected>标准（96³）</option>
+        <option value="128">精细（128³）</option>
+      </select></label>
+    </section>
+
+    <section>
+      <h2>观察</h2>
+      <div class="views">
+        <button id="viewBestA" class="best">最佳 A 视角</button>
+        <button id="viewBestB" class="best">最佳 B 视角</button>
+      </div>
+      <div class="views">
+        <button data-view="front">前</button><button data-view="back">后</button>
+        <button data-view="left">左</button><button data-view="right">右</button>
+        <button data-view="top">上</button><button data-view="bottom">下</button>
+        <button data-view="iso">等轴测</button>
+      </div>
+      <p class="hint">左键拖动 = 抓取模型旋转；滚轮缩放；右键拖动平移。</p>
+      <div class="row2">
+        <label>显示<select id="display">
+          <option value="solid">曲面</option><option value="both">曲面+线框</option>
+          <option value="wire">线框</option><option value="points">点云</option>
+        </select></label>
+        <label>着色<select id="shading">
+          <option value="flat">平面</option><option value="smooth">平滑</option>
+        </select></label>
+      </div>
+      <div class="row2">
+        <label>相机<select id="cameraMode">
+          <option value="persp">透视</option><option value="ortho">正交</option>
+        </select></label>
+        <label class="check"><input id="autorotate" type="checkbox"> 自动旋转</label>
+      </div>
+      <button id="resetView" class="wide subtle">复位视角</button>
+    </section>
+
+    <section>
+      <button id="build" class="wide primary">构建</button>
+      <p id="status">就绪</p>
+      <p id="stale" hidden>当前显示的是上一次成功构建的结果（新参数构建失败）。</p>
+      <p id="error" hidden></p>
+    </section>
+
+    <section>
+      <h2>导出</h2>
+      <div class="views">
+        <button data-export="stl">STL</button><button data-export="obj">OBJ</button>
+        <button data-export="ply">PLY</button><button data-export="png">PNG</button>
+        <button data-export="svg">SVG</button>
+      </div>
+    </section>
+
+    <details id="advanced">
+      <summary>高级研究参数</summary>
+      <h2>几何构造</h2>
+      <div class="radios">
+        <label><input type="radio" name="geometry" value="dual" checked> 双挤出求交（dual）</label>
+        <label><input type="radio" name="geometry" value="contour"> 轮廓×轮廓（环面）</label>
+        <label><input type="radio" name="geometry" value="fiber"> 纤维积（x 坐标匹配）</label>
+        <label><input type="radio" name="geometry" value="region"> 区域×区域（4D 固体）</label>
+        <label><input type="radio" name="geometry" value="hybrid"> 混合（A 轮廓 × B 区域）</label>
+        <label><input type="radio" name="geometry" value="edge"> 像素边×像素边</label>
+        <label><input type="radio" name="geometry" value="points"> 点云乘积</label>
+        <label><input type="radio" name="geometry" value="intersection"> 共享轴交集（体素）</label>
+        <label><input type="radio" name="geometry" value="extrude"> 单字形拉伸（负对照）</label>
+      </div>
+      <div id="researchRows">
+        <h2>降维</h2>
+        <label>方法<select id="reduction">
+          <option value="pca">PCA</option><option value="mds">MDS（与 PCA 等价）</option>
+          <option value="tensor">张量提升（factor/full）</option>
+          <option value="sumdiff">和/差基</option><option value="axes">坐标轴投影</option>
+          <option value="random">随机正交基</option><option value="rotate">4D 平面旋转</option>
+          <option value="whiten">白化 PCA</option><option value="perspective">4D 透视</option>
+          <option value="graph">图测地 MDS</option><option value="smacof">SMACOF（度量）</option>
+          <option value="nonmetric">Non-metric MDS</option>
+          <option value="tsne">t-SNE</option><option value="isomap">Isomap</option>
+        </select></label>
+        <div id="tensorRows" hidden>
+          <label>耦合类型<select id="tensorKind">
+            <option value="factor">factor（因子间 a⊗b）</option>
+            <option value="full">full（全部坐标对）</option>
+          </select></label>
+          <label>耦合权重<input id="tensorCouple" type="number" value="1.0" step="0.1" min="0" max="3"></label>
+        </div>
+        <div id="fiberRows" hidden>
+          <label>纤维容差 tol<input id="fiberTol" type="number" value="0.08" step="0.02" min="0.01" max="0.5"></label>
+        </div>
+        <p id="reductionHint" class="hint"></p>
+        <div id="angleRows" hidden>
+          <div class="row2">
+            <label>xy 角<input id="angleXY" type="number" value="0" step="5"></label>
+            <label>xz 角<input id="angleXZ" type="number" value="0" step="5"></label>
+          </div>
+          <div class="row2">
+            <label>xw 角<input id="angleXW" type="number" value="0" step="5"></label>
+            <label>yz 角<input id="angleYZ" type="number" value="0" step="5"></label>
+          </div>
+          <div class="row2">
+            <label>yw 角<input id="angleYW" type="number" value="0" step="5"></label>
+            <label>zw 角<input id="angleZW" type="number" value="0" step="5"></label>
+          </div>
+        </div>
+        <label id="perpRow" hidden>perplexity<input id="perplexity" type="number" value="30"></label>
+        <label id="smacofMetricRow" hidden>SMACOF 距离<select id="smacofMetric">
+          <option value="euclidean">欧氏</option><option value="manhattan">曼哈顿</option>
+          <option value="chebyshev">切比雪夫</option>
+        </select></label>
+        <label id="smacofInitRow" hidden>SMACOF 初始化<select id="smacofInit">
+          <option value="random">随机</option><option value="pca">PCA</option>
+        </select></label>
+        <label id="smacofIterRow" hidden>迭代次数<input id="maxIter" type="number" value="300"></label>
+        <label id="perspRow" hidden>透视 c<input id="perspectiveC" type="number" value="2.0" step="0.1"></label>
+        <div class="row2">
+          <label>目标维度
+            <span class="seg"><button data-dim="3" class="on">3D</button><button data-dim="2">2D</button></span>
+          </label>
+          <label>Surface<select id="surface">
+            <option value="topology">原始拓扑</option><option value="voxel">体素外壳</option>
+            <option value="points">点云</option>
+          </select></label>
+        </div>
+        <div class="row2">
+          <label>分辨率<select id="resolution">
+            <option>12</option><option>16</option><option>24</option><option>32</option>
+          </select></label>
+          <label>loop_res<input id="loopRes" type="number" value="48"></label>
+        </div>
+        <div class="row2">
+          <label>voxel_res<input id="voxelRes" type="number" value="48"></label>
+          <label>seed<input id="seed" type="number" value="42"></label>
+        </div>
+        <label id="connRow" hidden>边连通性<select id="connectivity">
+          <option value="4">4</option><option value="8">8</option>
+        </select></label>
+        <label id="bndRow" hidden class="check"><input id="boundaryOnly" type="checkbox"> 仅边界像素</label>
+        <label class="check"><input id="primaryOnly" type="checkbox"> 仅主环</label>
+        <label>dual 偏移 x<input id="dualOffX" type="number" value="0" step="0.05"></label>
+        <label>dual 偏移 y<input id="dualOffY" type="number" value="0" step="0.05"></label>
+        <h2>预置</h2>
+        <div class="row2">
+          <select id="preset"></select>
+          <button id="applyPreset">应用</button>
+        </div>
+        <h2>案例库</h2>
+        <div id="caseList"></div>
+        <button id="batch" class="wide subtle">生成 26×26 联系表（3D）</button>
+      </div>
+    </details>
+  </aside>
+
+  <section id="stage">
+    <div id="glyphs">
+      <figure><figcaption>原始 A</figcaption><img id="imgA" alt="A"></figure>
+      <figure><figcaption>原始 B</figcaption><img id="imgB" alt="B"></figure>
+      <figure id="densityFig" hidden><figcaption>2D 融合密度</figcaption><img id="densityImg" alt="密度"></figure>
+      <div id="statsWrap"><h2>度量</h2><pre id="stats"></pre></div>
+    </div>
+    <div id="view"></div>
+  </section>
+</main>
+
+<div id="batchModal" hidden>
+  <div class="modalCard">
+    <div class="row"><h2>26×26 联系表（3D 环面）</h2><button id="closeBatch">关闭</button></div>
+    <p class="hint">行 = A，列 = B；每格为 contour × PCA 的 3D 环面渲染（低分辨率）。</p>
+    <img id="batchImg" alt="联系表">
+    <button id="downloadBatch">下载 PNG</button>
+  </div>
+</div>
+
+<script type="module" src="/web/app.js"></script>
+</body>
+</html>

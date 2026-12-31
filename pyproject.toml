@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dimensional-typography"
+version = "0.1.0"
+description = "高维文字几何实验：笛卡尔积升维 + 降维，轮廓/区域几何构造"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=1.26",
+    "pillow>=10",
+    "scipy>=1.11",
+    "scikit-image>=0.22",
+]
+
+[project.optional-dependencies]
+ml = ["scikit-learn>=1.3"]   # t-SNE / Isomap（可选）
+dev = ["matplotlib>=3.7"]
+
+[project.scripts]
+dtyp-lab = "dimensional_typography.lab_server:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+dimensional_typography = []
